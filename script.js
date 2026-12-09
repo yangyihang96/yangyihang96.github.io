@@ -19,7 +19,7 @@ const translations = {
   },
   zh: {
     lang: "zh-CN",
-    title: "杨颐航 Henry Yang | 悉尼医疗设备现场服务工程师",
+    title: "杨翌航 Henry Yang | 悉尼医疗设备现场服务工程师",
     description: "常驻悉尼，自 2023 年 7 月起任职于 Nova Biomedical Australia，具有超声维护、监护仪升级及验证记录经验。",
     text: {
   "aboutLabel": "工作经历",
