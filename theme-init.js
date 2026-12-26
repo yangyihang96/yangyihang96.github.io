@@ -8,8 +8,8 @@
       pageRoot.classList.remove("js-pending", "js-ready");
     }
   }, { once: true });
-  const darkThemeColor = "#0d1828";
-  const lightThemeColor = "#f4f6f8";
+  const darkThemeColor = "#47667c";
+  const lightThemeColor = "#94b5ca";
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const mediaQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 

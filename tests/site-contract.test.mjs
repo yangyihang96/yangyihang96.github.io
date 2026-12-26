@@ -378,8 +378,8 @@ test("responsive themes and reduced-motion mode retain readable content", () => 
   assert.match(css, /animation-timeline: scroll\(root\)/);
   assert.match(css, /\[hidden\]/);
   assert.match(css, /\.is-menu-open \.header-actions/);
-  assert.match(themeInit, /#0d1828/);
-  assert.match(themeInit, /#f4f6f8/);
+  assert.match(themeInit, /#47667c/);
+  assert.match(themeInit, /#94b5ca/);
 });
 
 test("every image has fixed dimensions and all local image references exist", () => {
@@ -524,8 +524,16 @@ test("system theme changes keep native controls on the same colour scheme", () =
     applyTheme();
     assert.equal(root.dataset.theme, dark ? "dark" : "light");
     assert.equal(root.style.colorScheme, dark ? "dark" : "light");
-    assert.equal(themeColor, dark ? "#0d1828" : "#f4f6f8");
+    assert.equal(themeColor, dark ? "#47667c" : "#94b5ca");
   }
+});
+
+test("the vendored carousel is pinned to the file in the repository and ships with its licence", () => {
+  const tag = html.match(/<script defer src="(assets\/vendor\/embla-carousel-[\d.]+\.umd\.js)" integrity="([^"]+)" crossorigin="anonymous"><\/script>/);
+  assert.ok(tag, "the carousel is loaded with an integrity hash");
+  assert.equal(tag[2], sriSha384(read(tag[1])));
+  assert.match(read("assets/vendor/embla-carousel-LICENSE.txt"), /MIT License/);
+  assert.ok(html.indexOf(tag[0]) < html.indexOf('src="script.js'), "the carousel loads before the script that uses it");
 });
 
 test("language buttons announce their own language", () => {
