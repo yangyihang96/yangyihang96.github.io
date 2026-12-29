@@ -77,6 +77,7 @@ main:focus { outline: 0; }
 
 /* 5. Hero: the wall ends behind the portrait; the four facts stand on the floor. */
 /* Blue blocks that touch overlap by 1px, so no light seam shows at fractional zoom levels. */
+.hero { padding-bottom: clamp(36px, 4.4vw, 56px); }
 .hero-stage { display: grid; margin-top: -1px; grid-template-columns: [full-start] minmax(var(--gutter), 1fr) [text-start] minmax(0, 706px) [text-end] 60px [art-start] minmax(0, 410px) [art-end] minmax(var(--gutter), 1fr) [full-end]; grid-template-rows: [wall] auto [floor] auto [end]; }
 .hero-stage::before { content: ""; grid-area: wall / full-start / floor / full-end; background: var(--wall); }
 .hero-content { order: 0; grid-area: wall / text-start / floor / text-end; align-self: center; padding-block: 56px 60px; color: var(--on-wall); --ink: var(--on-wall); container-type: inline-size; }
@@ -144,7 +145,7 @@ main:focus { outline: 0; }
 .equipment-heading { padding-top: var(--section); background: var(--wall); color: var(--on-wall); }
 .equipment-heading .section-intro { max-width: 68ch; color: var(--on-wall-soft); }
 .platform-navigation { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto calc(var(--rail) - var(--floor)) auto; margin-top: -1px; background: var(--wall); --rail: 356px; --floor: 70px; --feet: 24px; --tallest: calc(var(--rail) - var(--feet) - 30px); }
-.platform-navigation::before { content: ""; grid-area: 3 / 1; background: var(--page); } /* the floor */
+.platform-navigation::before { content: ""; grid-area: 3 / 1; margin-bottom: -1px; background: var(--page); } /* the floor; 1px deeper, so no blue seam shows under the row */
 .scope-legend { grid-area: 1 / 1; display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 25px max(var(--gutter), (100% - var(--width)) / 2) 0; color: var(--on-wall); font-size: 1rem; }
 .platform-rail { grid-area: 2 / 1 / 4; position: relative; overflow: hidden; }
 .platform-tabs { display: flex; width: min(1360px, 100% - var(--gutter) * 2 + 24px); margin-inline: auto; }
@@ -302,6 +303,12 @@ main:focus { outline: 0; }
 :root:not(.js-ready):not(.js-pending) .platform-panel + .platform-panel { margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--line); }
 :root:not(.js-ready):not(.js-pending) .equipment-heading { padding-bottom: 40px; }
 
+/* The device row comes right after the hero, so its place is kept while the script loads. */
+.js-pending .platform-navigation[hidden] { display: grid !important; }
+.js-pending .platform-tabs button::after { content: ""; order: 1; height: 11px; margin-top: 22px; }
+.js-pending :is(.platform-panel ~ .platform-panel, .platform-art picture) { display: none; }
+.js-pending .platform-art::after { content: ""; display: block; height: 44px; } /* the enlarge button */
+
 /* 13. Preferences */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -332,6 +339,7 @@ main:focus { outline: 0; }
   .content { width: 100%; }
   .hero-stage, .record, .entry, .internal-training, .field-projects, .field-project, .project-evidence, .case-facts, .platform-panel { display: block !important; }
   .hero-name { font-size: 30pt; }
+  .hero { padding-bottom: 0; }
   .hero-content, .hero-meta { padding-block: 0 12px; }
   .hero-meta { display: grid; grid-template-columns: repeat(4, auto); }
   .field-project + .field-project, .platform-panel + .platform-panel, .entry + .entry { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -340,8 +348,8 @@ main:focus { outline: 0; }
   .field-project .case-facts dt { position: static !important; width: auto; height: auto; clip-path: none; white-space: normal; padding-left: 0 !important; }
   .platform-panel[hidden] { display: block !important; }
   .platform-details > div { grid-template-columns: 145px minmax(0, 1fr); padding-block: 5px; }
-  .entry, .field-project, .platform-panel, details { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
+  .entry, .field-project, .platform-panel, .record-heading, details { break-inside: avoid; }
+  h2, h3, .section-intro, .record > :first-child { break-after: avoid; }
   details::details-content { content-visibility: visible; height: auto; }
   .image-viewer-open { overflow: visible; }
 }

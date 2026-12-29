@@ -295,12 +295,16 @@ test("hero retains identity, contact actions and recruiter facts before mobile a
 });
 
 test("all section anchors and native download paths remain valid", () => {
-  const sections = ["experience", "case-notes", "capabilities", "study", "ai-tools", "contact"];
+  const sections = ["capabilities", "experience", "case-notes", "study", "ai-tools", "contact"];
   let previous = -1;
   sections.forEach(id => {
     const position = html.indexOf('<section id="' + id + '"');
     assert.ok(position > previous, id); previous = position;
   });
+  const menu = html.slice(html.indexOf('<nav class="site-nav"'), html.indexOf("</nav>"));
+  assert.deepEqual([...menu.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), sections.filter(id => id !== "ai-tools"), "the menu follows the page");
+  assert.match(resolvedProfile.en.platformHint, /the cases below/);
+  assert.match(css, /\.js-pending \.platform-navigation\[hidden\] \{ display: grid !important; \}/, "the device row keeps its place while the script loads");
   assert.equal((html.match(/<section\b/g) || []).length, 7);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, "unique IDs");

@@ -8,7 +8,7 @@ from pathlib import Path
 from profile_data import load_profile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = 'portfolio-v26-20261229'
+VERSION = 'portfolio-v27-20261229'
 
 def digest(data, algorithm):
     return base64.b64encode(hashlib.new(algorithm, data).digest()).decode()

@@ -127,7 +127,7 @@ const translations = {
   "philipsScope": "V60 预防性维护、功能验证及服务报告。",
   "philipsTab": "呼吸治疗",
   "philipsTraining": "已完成 V60 / V60 Plus 在线服务培训、Trilogy 202 服务培训及 Trilogy Evo 维修课程。",
-  "platformHint": "器械图片仅为类别示意；实际承担的工作见上方项目。",
+  "platformHint": "器械图片仅为类别示意；实际承担的工作见下方项目。",
   "resumeFormat": "2 页 · 英文",
   "review": "检查结果",
   "serviceContext": "实际服务",
