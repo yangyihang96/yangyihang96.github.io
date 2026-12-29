@@ -79,8 +79,9 @@ main:focus { outline: 0; }
 /* Blue blocks that touch overlap by 1px, so no light seam shows at fractional zoom levels. */
 .hero-stage { display: grid; margin-top: -1px; grid-template-columns: [full-start] minmax(var(--gutter), 1fr) [text-start] minmax(0, 706px) [text-end] 60px [art-start] minmax(0, 410px) [art-end] minmax(var(--gutter), 1fr) [full-end]; grid-template-rows: [wall] auto [floor] auto [end]; }
 .hero-stage::before { content: ""; grid-area: wall / full-start / floor / full-end; background: var(--wall); }
-.hero-content { order: 0; grid-area: wall / text-start / floor / text-end; align-self: center; padding-block: 56px 60px; color: var(--on-wall); --ink: var(--on-wall); }
-.hero-name { display: block; font-size: clamp(3.25rem, 7.6vw, 6.375rem); line-height: .96; letter-spacing: -.02em; }
+.hero-content { order: 0; grid-area: wall / text-start / floor / text-end; align-self: center; padding-block: 56px 60px; color: var(--on-wall); --ink: var(--on-wall); container-type: inline-size; }
+/* Sized to its own column, so the name keeps to one line at every width. Bahnschrift runs wider than DIN Alternate, hence the narrower cut. */
+.hero-name { display: block; font-size: clamp(2.25rem, 6vw, 5rem); font-size: min(5.5rem, 11.7cqi); font-stretch: semi-condensed; line-height: .96; letter-spacing: -.02em; }
 .hero-role { display: block; margin-top: 20px; font-family: var(--text); font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 650; line-height: 1.3; }
 .hero-subtitle { margin-top: 14px; max-width: 60ch; color: var(--on-wall-soft); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
@@ -176,7 +177,7 @@ main:focus { outline: 0; }
 .platform-panel:focus-visible { outline-offset: 12px; }
 .platform-copy { display: contents; }
 .platform-copy h3 { grid-area: 1 / 1; }
-.platform-category { grid-area: 2 / 1; margin-top: 6px; color: var(--soft); }
+.platform-brand { grid-area: 2 / 1; margin-top: 6px; color: var(--soft); }
 .platform-details { grid-area: 1 / 2 / span 3 / auto; }
 .platform-details > div { display: grid; grid-template-columns: 214px minmax(0, 1fr); gap: 2px 24px; padding-block: 14px; border-top: 1px solid var(--line); }
 .platform-details > div:first-child { padding-top: 0; border-top: 0; }
@@ -250,7 +251,7 @@ main:focus { outline: 0; }
   .record, .internal-training { grid-template-columns: 1fr; }
   .record { gap: 28px; }
   .platform-panel { grid-template-columns: 1fr; grid-template-rows: none; }
-  .platform-copy h3, .platform-category, .platform-details, .platform-art { grid-area: auto; }
+  .platform-copy h3, .platform-brand, .platform-details, .platform-art { grid-area: auto; }
   .platform-details { margin-top: 20px; }
   .study-logo { margin-top: 20px; }
   .platform-tabs button { flex-basis: 32%; }
@@ -260,7 +261,6 @@ main:focus { outline: 0; }
   .brand { font-size: 1.3125rem; }
   .hero-stage { grid-template-columns: [full-start] var(--gutter) [text-start art-start] minmax(0, 1fr) [text-end art-end] var(--gutter) [full-end]; grid-template-rows: [wall] auto auto [floor] 0 [end] auto; }
   .hero-content { grid-area: 1 / text-start; padding-block: 34px 30px; }
-  .hero-name { font-size: clamp(2.5rem, 14.4vw, 4.5rem); }
   .hero-role { margin-top: 14px; }
   .hero-actions .button { flex: 1 1 auto; padding-inline: 18px; }
   .hero-art { grid-area: 2 / art-start; margin-top: 0; }

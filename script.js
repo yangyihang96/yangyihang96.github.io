@@ -30,7 +30,7 @@ const translations = {
   "bachelorScope": "医学科学、生物医学设计、数据分析与电子学。",
   "backTop": "返回顶部",
   "bdArtCaption": "图示：BD Rowa Vmax",
-  "bdCategory": "药品管理 / 药房自动化",
+  "bdCategory": "药品管理 / 药房自动化",
   "bdEquipment0": "Pyxis MedStation / PAS ES",
   "bdEquipment1": "Rowa Vmax / Rowa Smart / ProLog",
   "bdScope": "Rowa Vmax 与 ProLog 预防性维护、药房现场服务、故障记录及交接。",
@@ -61,7 +61,7 @@ const translations = {
   "contactTitle": "保持联系。",
   "copyEmail": "复制邮箱",
   "corpulsArtCaption": "图示：corpuls3 modules",
-  "corpulsCategory": "监护 / 除颤",
+  "corpulsCategory": "监护 / 除颤",
   "corpulsEquipment0": "corpuls3 modular monitor-defibrillator",
   "corpulsTab": "急救设备",
   "corpulsTraining": "2026 年参加软件升级项目培训，随后开展现场实施工作。",
@@ -69,7 +69,7 @@ const translations = {
   "download": "下载英文简历（PDF）",
   "earlierLabel": "早期经历",
   "ecgArtCaption": "图示：Philips PageWriter TC50",
-  "ecgCategory": "诊断心电 / 监护除颤仪",
+  "ecgCategory": "诊断心电 / 监护除颤仪",
   "ecgEquipment0": "PageWriter TC20 / TC30 / TC50",
   "ecgEquipment1": "HeartStart Intrepid",
   "ecgTab": "心电与除颤",
@@ -84,7 +84,7 @@ const translations = {
   "heroIntro": "常驻悉尼的医疗设备现场服务工程师。围绕呼吸机、超声、患者监护及药房自动化设备开展预防性维护、故障排查、升级与验证记录，让每一次服务都有清楚可追溯的结果。",
   "heroRole": "医疗设备现场服务工程师",
   "hologicArtCaption": "图示：Hologic Horizon DXA",
-  "hologicCategory": "骨密度检测 / 标本影像",
+  "hologicCategory": "骨密度检测 / 标本影像",
   "hologicEquipment0": "Horizon DXA",
   "hologicEquipment1": "Trident HD",
   "hologicTab": "骨密度与手术影像",
@@ -183,7 +183,9 @@ const translations = {
   "imageUnavailable": "图片暂时无法加载，设备范围仍可在文字中阅读。",
   "imageLoading": "正在加载示意图……",
   "navigationLabel": "主导航",
-  "languageLabel": "语言选择"
+  "languageLabel": "语言选择",
+  "brandName": "杨翌航",
+  "fullName": "杨翌航 Henry Yang"
 },
     menu: { open: "打开导航", close: "关闭导航" },
     copyEmail: {"default": "复制邮箱", "copied": "邮箱已复制", "failed": "复制失败，请使用邮箱链接"},
@@ -261,8 +263,24 @@ const applyLanguage = (language, shouldStore = true) => {
   setMenuOpen(false);
   if (shouldStore) setStoredLanguage(activeLanguage);
 };
+// The two languages take up different heights, so hold the line being read where it is on screen.
+// Until the page moves, switching back holds that same line and returns to the same spot.
+let held = null;
+const readingAnchor = () => {
+  if (held && Math.abs(held.node.getBoundingClientRect().top - held.now) < 1) return held;
+  if (window.scrollY <= 0) return null;
+  const top = header?.getBoundingClientRect().bottom || 0;
+  const node = textTargets.find(item => {
+    const box = item.getBoundingClientRect();
+    return box.height > 0 && box.top >= top && box.top < window.innerHeight && item.closest("main");
+  });
+  return node ? { node, top: node.getBoundingClientRect().top } : null;
+};
 languageButtons.forEach(button => button.addEventListener("click", () => {
+  const anchor = readingAnchor();
   applyLanguage(button.dataset.languageOption);
+  if (anchor) window.scrollBy({ top: anchor.node.getBoundingClientRect().top - anchor.top, behavior: "instant" });
+  held = anchor && { ...anchor, now: anchor.node.getBoundingClientRect().top };
   queueNavUpdate();
 }));
 menuToggle?.addEventListener("click", () => setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true"));
@@ -510,7 +528,10 @@ const getHashTarget = hash => {
   try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
 };
 const navLinks = Array.from(document.querySelectorAll(".site-nav a"));
-const navSections = navLinks.map(link => ({ link, target: getHashTarget(link.getAttribute("href")) })).filter(item => item.target);
+// Every section counts, so one without a menu entry leaves the menu unmarked instead of marking the section before it.
+const navSections = Array.from(document.querySelectorAll("main > section[id]"), target => ({
+  target, link: navLinks.find(link => getHashTarget(link.getAttribute("href")) === target)
+}));
 let navFrame = 0;
 const updateActiveNav = () => {
   navFrame = 0;
@@ -518,6 +539,7 @@ const updateActiveNav = () => {
   const reachedBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
   const current = reachedBottom ? navSections.at(-1) : navSections.filter(item => item.target.getBoundingClientRect().top <= offset).at(-1);
   navSections.forEach(item => {
+    if (!item.link) return;
     const active = item === current;
     item.link.classList.toggle("is-active", active);
     if (active) item.link.setAttribute("aria-current", "location");

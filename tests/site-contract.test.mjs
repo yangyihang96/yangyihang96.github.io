@@ -446,6 +446,38 @@ test("navigation marks the contact section when the short footer reaches the vie
   assert.doesNotMatch(css,/scroll-margin-top:\s*(?:104|85)px/);
 });
 
+test("a section without a menu entry leaves the menu unmarked", () => {
+  const links = ["study","contact"].map(() => ({attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}}));
+  const at = top => ({getBoundingClientRect:()=>({top})});
+  const items = [{target:at(-600),link:links[0]},{target:at(60),link:undefined},{target:at(700),link:links[1]}];
+  browserFunction("updateActiveNav", {navFrame:0,header:{offsetHeight:68},navSections:items,window:{innerHeight:800,scrollY:900},document:{documentElement:{scrollHeight:3000}}})();
+  assert.ok(links.every(link => !("aria-current" in link.attrs)));
+  assert.match(script, /querySelectorAll\("main > section\[id\]"\)/);
+});
+
+test("switching language holds the first visible line, and switching back returns to the same spot", () => {
+  const node = (top, inMain = true, height = 20) => ({getBoundingClientRect:()=>({top,height}),closest:()=>inMain ? {} : null});
+  const hidden = node(0, true, 0), menu = node(90, false), above = node(-40), reading = node(120), later = node(300);
+  const context = (scrollY, held = null) => ({held,window:{scrollY,innerHeight:800},header:{getBoundingClientRect:()=>({bottom:68})},textTargets:[menu,hidden,above,reading,later]});
+  assert.equal(browserFunction("readingAnchor", context(500))().node, reading);
+  assert.equal(browserFunction("readingAnchor", context(0))(), null, "the top of the page stays at the top");
+  const held = {node:later,top:140,now:300};
+  assert.equal(browserFunction("readingAnchor", context(500, held))(), held, "nothing moved since the last switch");
+  assert.equal(browserFunction("readingAnchor", context(500, {...held,now:310}))().node, reading, "the page moved, so pick the line again");
+  assert.match(script, /scrollBy\(\{ top: anchor[^\n]*behavior: "instant" \}\)/);
+});
+
+test("the Chinese page uses the Chinese name, and each equipment panel is headed by its device type", () => {
+  assert.equal(resolvedProfile.zh.fullName, "杨翌航 Henry Yang");
+  assert.equal(resolvedProfile.zh.brandName, "杨翌航");
+  assert.match(html, /class="brand" href="#top"><span data-i18n="brandName">/);
+  assert.equal((html.match(/data-i18n="fullName"/g) || []).length, 2, "hero and footer");
+  const headings = [...sectionById("capabilities").matchAll(/<h3 id="platform-title-[^"]+" data-i18n="([^"]+Category)">([^<]+)<\/h3><p class="platform-brand">([^<]+)<\/p>/g)];
+  assert.equal(headings.length, 7);
+  assert.equal(new Set(headings.map(m => m[2])).size, 7, "no two panels share a heading");
+  assert.doesNotMatch(html, /HC20140401_DG|c-dam\/b2bhc/, "manufacturer links that no longer resolve");
+});
+
 test("early header enhancement avoids delayed-script layout shifts and retains failure fallback", () => {
   for (const outcome of ["success","missing","runtime-error"]) {
     const classes = new Set(); const events = {};
@@ -485,8 +517,9 @@ test("illustrations have independent original-size sources and failure feedback"
   assert.match(html,/Efficia CM150. The X3 case concerns a different device/);
   assert.doesNotMatch(html,/research-cell|contact-cable|class="platform-logo"/);
   assert.equal((html.match(/class="hero-visual"/g)||[]).length,1);
-  const card = 'assets/studio-v20/social-card.jpg';
+  const card = 'assets/studio-v26/social-card.jpg';
   assert.ok(fs.existsSync(path.join(root,card)));
+  for (const name of ["og:image", "og:image:secure_url", "twitter:image"]) assert.ok(html.includes('"' + name + '" content="https://yangyihang96.com/' + card + '"'), name);
   assert.match(html,/og:image:width" content="1200"/);
   assert.match(html,/og:image:height" content="630"/);
 });

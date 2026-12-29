@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="YH">
-  <rect width="96" height="96" rx="22" fill="#0b6f68"/>
-  <text x="48" y="59" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff">YH</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="YH">
+  <rect x="0" y="12" width="32" height="20" rx="6" fill="#c5871b"/>
+  <rect x="0" y="0" width="32" height="28" rx="6" fill="#f6b93f"/>
+  <path d="M4 6L8 6L10 12L12 6L16 6L12 16.4L12 22L8 22L8 16.4Z" fill="#1f2429"/>
+  <path d="M18 6L22 6L22 12L24 12L24 6L28 6L28 22L24 22L24 16L22 16L22 22L18 22Z" fill="#1f2429"/>
 </svg>
