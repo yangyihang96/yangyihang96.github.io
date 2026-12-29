@@ -237,6 +237,22 @@ test("resume PDF and DOCX share verified work evidence and AI wording", () => {
   }
 });
 
+test("resume can be rebuilt from the shared profile without changing a word", () => {
+  const result = execFileSync("python3", ["-B", "-c", `
+import pathlib, sys, tempfile
+sys.path.insert(0, 'tools')
+import build_resume
+from docx import Document
+words = lambda path: [p.text for p in Document(path).paragraphs]
+published = words(build_resume.DOCX_PATH)
+with tempfile.TemporaryDirectory() as directory:
+    build_resume.DOCX_PATH = pathlib.Path(directory) / 'resume.docx'
+    build_resume.build_docx()
+    print(published == words(build_resume.DOCX_PATH))
+`], { cwd: root, encoding: "utf8" });
+  assert.equal(result.trim(), "True");
+});
+
 test("downloadable resume files keep professional metadata", () => {
   const pdfSource = fs.readFileSync(path.join(root, "assets/Henry_Yang_Biomedical_Engineer_Resume.pdf"), "latin1");
   const docxCoreProperties = execFileSync(
@@ -303,7 +319,7 @@ test("all section anchors and native download paths remain valid", () => {
   });
   const menu = html.slice(html.indexOf('<nav class="site-nav"'), html.indexOf("</nav>"));
   assert.deepEqual([...menu.matchAll(/href="#([^"]+)"/g)].map(m => m[1]), sections.filter(id => id !== "ai-tools"), "the menu follows the page");
-  assert.match(resolvedProfile.en.platformHint, /the cases below/);
+  assert.equal((html.match(/AI-generated/g) || []).length, 1, "the illustration note is given once, under the devices");
   assert.match(css, /\.js-pending \.platform-navigation\[hidden\] \{ display: grid !important; \}/, "the device row keeps its place while the script loads");
   assert.equal((html.match(/<section\b/g) || []).length, 7);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -340,16 +356,10 @@ test("platform selection updates panels, focus and deferred image loading togeth
   assert.deepEqual(loaded, ["bd"]);
 });
 
-test("service and AI notes use independently readable native disclosure", () => {
-  for (const [id, count] of [["case-notes", 3], ["ai-tools", 1]]) {
-    const section = sectionById(id);
-    assert.equal((section.match(/<details\b/g) || []).length, count);
-    assert.equal((section.match(/<details[^>]*\bopen/g) || []).length, 1);
-    assert.equal((section.match(/<summary>/g) || []).length, count);
-    assert.doesNotMatch(section, /<details[^>]*\bname=/);
-  }
-  for (const term of ["Affiniti 70G", "IntelliVue X3", "V60", "Outcome / status", "missing C12 option"]) assert.ok(sectionById("case-notes").includes(term));
-  for (const term of ["Codex", "Claude Code", "ChatGPT", "checking facts, content and behaviour before use", "Personal website", "A personal portfolio project"]) assert.ok(sectionById("ai-tools").includes(term));
+test("service projects and digital tools are readable without opening anything", () => {
+  assert.doesNotMatch(html, /<details\b|<summary\b/);
+  for (const term of ["Affiniti 70G", "IntelliVue X3", "V60", "Work carried out", "Outcome", "missing C12 option"]) assert.ok(sectionById("case-notes").includes(term), term);
+  for (const term of ["Simpro", "Codex", "Claude Code", "ChatGPT", "checking facts, content and behaviour before use", "This website is a personal project", "View website source"]) assert.ok(sectionById("ai-tools").includes(term), term);
 });
 
 test("stable bilingual keys cover every translated leaf and preserve unsafe-language fallback", () => {
@@ -411,10 +421,9 @@ test("public fact source matches the rendered English and embedded Chinese conte
 test("professional evidence is visible before interacting with equipment tabs", () => {
   const experience = sectionById("experience"), projects = sectionById("case-notes"), equipment = sectionById("capabilities");
   assert.equal((experience.match(/data-i18n="novaBullet/g)||[]).length,5);
-  assert.equal((projects.match(/class="project-summary"/g)||[]).length,3);
+  for (const field of ["Action", "Result"]) assert.equal((projects.match(new RegExp('data-i18n="case(?:Ultrasound|Monitor|V60)' + field + '"', "g")) || []).length, 3, field);
   assert.doesNotMatch(equipment, /class="equipment-overview"/);
-  const visibleProjects = projects.replace(/<details[\s\S]*?<\/details>/g, "");
-  for (const term of ["Both preventive-maintenance visits", "missing C12 option", "April 2026"]) assert.ok(visibleProjects.includes(term), term);
+  for (const term of ["Both maintenance visits", "missing C12 option", "April 2026"]) assert.ok(projects.includes(term), term);
   assert.ok(equipment.includes("Hands-on service") && equipment.includes("Implementation support"));
   assert.match(equipment, /Internal practical training|internal practical training/);
   assert.doesNotMatch(html+script, /Work eligibility|confirmable during recruitment|工作资格/);
@@ -508,7 +517,7 @@ test("shared fact resolution reaches metadata, visible cases and resume without 
   assert.doesNotMatch(html + script + extractPdfText(), /three years|Nearly 3 years|工作三年|\$\{/);
   assert.ok(extractDocxText().includes(facts.en.novaDate));
   assert.ok(extractDocxText().includes(facts.en.mphil));
-  for (const key of ["Ultrasound", "Monitor", "V60"]) for (const field of ["Context", "Summary", "Responsibility", "Action", "Verification", "Result"]) assert.ok(html.includes('data-i18n="case' + key + field + '"'));
+  for (const key of ["Ultrasound", "Monitor", "V60"]) for (const field of ["Context", "Action", "Result"]) assert.ok(html.includes('data-i18n="case' + key + field + '"'));
 });
 
 test("illustrations have independent original-size sources and failure feedback", () => {

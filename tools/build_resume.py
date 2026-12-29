@@ -84,13 +84,7 @@ def build_docx():
     heading(doc,'SELECTED SERVICE PROJECTS')
     for key in ['Ultrasound','Monitor','V60']:
         doc.add_paragraph(TEXT[f'case{key}Context'],'Heading 2')
-        if key == 'Ultrasound':
-            body = TEXT[f'case{key}Action'] + ' ' + TEXT[f'case{key}Result']
-        elif key == 'Monitor':
-            body = TEXT[f'case{key}Summary'] + ' ' + TEXT[f'case{key}Result']
-        else:
-            body = TEXT[f'case{key}Result']
-        paragraph(doc, body)
+        paragraph(doc, DATA['resume']['projects'][key])
 
     heading(doc,'EQUIPMENT & COMPLETED TRAINING',page_break=True)
     for label, body in DATA['resume']['training']:

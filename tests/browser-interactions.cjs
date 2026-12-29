@@ -88,16 +88,6 @@ const sha = (x) => crypto.createHash("sha256").update(x).digest("hex");
           await p.locator('.site-nav a[href="#case-notes"]').click();
           assert.equal(await menu.getAttribute("aria-expanded"), "false");
           assert.equal(new URL(p.url()).hash, "#case-notes");
-          const notes = p.locator(".field-project details");
-          assert.equal(await notes.nth(0).getAttribute("open"), "");
-          await notes.nth(1).locator("summary").click();
-          await notes.nth(2).locator("summary").click();
-          assert.equal(
-            await notes.evaluateAll((a) => a.filter((e) => e.open).length),
-            3,
-          );
-          await notes.nth(0).locator("summary").click();
-          assert.equal(await notes.nth(0).getAttribute("open"), null);
           assert.equal(
             await p.locator("[data-i18n=caseUltrasoundResult]").isVisible(),
             true,
@@ -396,11 +386,6 @@ const sha = (x) => crypto.createHash("sha256").update(x).digest("hex");
           for (const panel of await p.locator("[data-platform-panel]").all())
             assert.equal(await panel.isVisible(), true);
           assert.equal(await p.locator(".site-nav").isVisible(), true);
-          await p
-            .locator(".field-project details")
-            .nth(1)
-            .locator("summary")
-            .click();
           assert.equal(
             await p.locator("[data-i18n=caseMonitorAction]").isVisible(),
             true,
